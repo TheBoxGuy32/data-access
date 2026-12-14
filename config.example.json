@@ -1,0 +1,11 @@
+{
+  "_comment": "Copy to ~/.config/data-access/config.json and fill in. Personal: never commit the filled-in copy.",
+  "identities": {
+    "academic":   {"email": "you@university.example", "name": "Your Name", "affiliation": "Your University, School of ...", "role": "Lecturer", "note": "research, teaching, academic programmes"},
+    "hobby":      {"email": "alias@privaterelay.example", "name": "Your Name", "note": "make a fresh alias per service where you can (e.g. Hide My Email)"},
+    "commercial": {"email": "you@business.example", "name": "Your Name", "affiliation": "Business Ltd", "note": "business work only; never an academic licence"}
+  },
+  "contact": "https://github.com/yourname",
+  "default_purpose": "non-commercial research and teaching",
+  "register": "/path/to/Data Sources/Sources register.md"
+}
