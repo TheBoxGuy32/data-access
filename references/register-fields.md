@@ -9,7 +9,7 @@ One Markdown file shared by every project. Each source is a `### Name` heading f
 | **Used by** | Projects using or considering it |
 | **Data URL** | Where the data or API lives |
 | **Terms URL** | The provider's own terms or usage policy |
-| **Access** | none / free account / API key / academic programme / paid; what each tier gets |
+| **Access** | none / free account / API key / academic programme / paid; what each tier gets. Always say whether an academic tier exists, even if the project doesn't need it |
 | **Identity** | Which identity label (academic, hobby alias, business, none) and why. Never the address itself |
 | **Sign-up steps** | Fields asked, verification, CAPTCHA, terms to accept, human review, renewal |
 | **Automated sign-up** | allowed / forbidden / not stated; quote the clause if any |

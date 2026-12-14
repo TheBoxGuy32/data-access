@@ -42,7 +42,7 @@ Search in this order, and stop when the need is met:
 For each, **check for a bulk download or mirror before a live API**: a file you download once and filter locally cannot get you banned (for example OpenStreetMap extracts from Geofabrik filtered with osmium instead of Overpass; AWS Open Data buckets; Planetary Computer). See `references/finding-sources.md`.
 
 ### 3. Judge each candidate and pick the identity
-Read the provider's own terms, usage policy and API docs (not a third-party summary). Fill every register field (`references/register-fields.md`); write "not stated by the provider" rather than guess. Then the identity, by purpose (`references/identity.md`):
+Read the provider's own terms, usage policy and API docs (not a third-party summary). Fill every register field (`references/register-fields.md`); write "not stated by the provider" rather than guess. **Check every source for an academic tier**, even when the obvious route needs no account: many providers give academics free upgrades, higher limits, restricted datasets or historical archives that the public pages don't advertise (search the provider's site for "academic", "research", "education", "edu"). Record what it adds in **Access**. Then the identity, by purpose (`references/identity.md`):
 - **academic**: research, teaching or academic programmes → the institutional email. Use it where academic status opens a door (higher limits, research access, free licences).
 - **hobby**: personal projects where academic status opens no door → a private alias (e.g. Apple's Hide My Email). The person creates the alias; Claude never does.
 - **commercial**: business work → the business identity. Never the academic email, never an academic licence, even if cheaper.
