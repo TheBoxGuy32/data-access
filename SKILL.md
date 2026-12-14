@@ -57,7 +57,7 @@ Show a short table (source, what it gives, needs an account?, identity, why) and
 Act only on the accounts named in the yes. Anything else that needs the person is a genuine source decision or a manual step; keep those rare.
 
 ### 5. Sign up (only those approved)
-Follow `references/signup.md`. In short: open the form in the browser tools; fill only non-secret fields (name, email, affiliation, a truthful stated use); stop and hand over for password, CAPTCHA, verification and terms (quote the key terms lines first). If the provider's terms forbid automated sign-up, do not fill the form: give the person the values to type. The person saves the website login in their password manager when they set the password.
+Follow `references/signup.md`. In short: open the form in the browser tools; fill only non-secret fields (name, email, affiliation, a truthful stated use); stop and hand over for password, CAPTCHA, verification and terms (quote the key terms lines first). If the provider's terms forbid automated sign-up, do not fill the form: give the person the values to type. Before filling, confirm the person can see the browser and profile you are driving (several may be connected). After one miss (they can't find the tab, or a browser step fails), stop driving the browser: they open the page and type the values you give them. The person saves the website login in their password manager when they set the password.
 
 ### 6. Store the key
 Ask the person to run, in Terminal:

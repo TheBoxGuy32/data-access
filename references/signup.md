@@ -8,6 +8,7 @@ Claude prepares; the person decides and does every step that commits them or pro
 3. Terms read on the provider's own site. Note: is automated sign-up or form-filling forbidden? Any rule on sharing keys, attribution, commercial use, rate limits?
 
 ## Claude fills (browser tools)
+- **First, make sure the person can see the browser you're driving.** More than one browser or Chrome profile may be connected to Claude (`list_connected_browsers`), and a new window can open in a profile or Space the person isn't looking at. Before filling, say which browser and profile it is, and ask them to confirm they can see the tab. Name it the same way when you hand over ("Chrome, profile X, window titled ..., tab ...").
 - Name, the chosen email, affiliation and role (academic identity only), country.
 - A truthful stated use: the project, non-commercial or not, expected volume. Never overstate (claiming research when it is a hobby) to get a better tier.
 
@@ -24,6 +25,7 @@ Claude prepares; the person decides and does every step that commits them or pro
 - The terms forbid automated sign-up or automated form-filling.
 - The form is behind a CAPTCHA before any field.
 - The browser tools cannot reach the fields: for example another extension's overlay (a password manager's autofill pop-up) sits over the page and the browser tools refuse to act through it. Don't fight it.
+- **One miss and hand over.** If the person can't find the tab Claude filled, or a browser step fails once, stop driving the browser for that form. Don't reopen it in another window and try again: the person opens the page and types the values.
 
 Then Claude gives the person the values to type, as a short list in chat, and waits.
 
