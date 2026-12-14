@@ -116,6 +116,38 @@ def _from_dotenv(var: str, dotenv: Path):
     return None
 
 
+# Values handed out by get_key in this process. Kept in memory only, so that a
+# key placed in a URL can be recognised and stripped from cache names; never
+# written anywhere.
+_KNOWN_SECRETS = set()
+
+SECRET_PARAM_NAMES = {
+    "api_key", "apikey", "api-key", "key", "token", "access_token", "auth", "auth_token",
+    "authorization", "client_secret", "secret", "password", "passwd", "pwd", "sig",
+    "signature", "x-api-key", "subscription-key", "subscription_key", "app_key", "appkey",
+}
+
+
+def is_secret_param(name: str, value: str) -> bool:
+    """True if a query parameter looks like a credential: by name (api_key, token,
+    anything ending in key/token/secret/password), or because its value is a key
+    that get_key returned in this process."""
+    n = name.lower()
+    if n in SECRET_PARAM_NAMES or re.search(r"(key|token|secret|password|signature)$", n):
+        return True
+    return value in _KNOWN_SECRETS
+
+
+def strip_secrets(url: str) -> str:
+    """The URL with credential parameters removed: for cache names, logs and messages."""
+    parts = urllib.parse.urlsplit(url)
+    if not parts.query:
+        return url
+    q = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+         if not is_secret_param(k, v)]
+    return parts._replace(query=urllib.parse.urlencode(q)).geturl()
+
+
 def get_key(name: str, env_var: str = None, dotenv: str = ".env") -> str:
     """Return the API key for source NAME, looked up in this order:
 
@@ -129,6 +161,8 @@ def get_key(name: str, env_var: str = None, dotenv: str = ".env") -> str:
     _valid_name(name)
     var = env_var or _env_var_name(name)
     v = os.environ.get(var) or _from_keychain(name) or _from_dotenv(var, Path(dotenv))
+    if v:
+        _KNOWN_SECRETS.add(v)
     if not v:
         raise KeyNotFound(
             f"no key for {name}: set {var}, or run `keystore.sh set {name}` in Terminal, or add {var}=... to {dotenv}"
@@ -243,7 +277,9 @@ class PoliteClient:
 
     # cache ------------------------------------------------------------------
     def _cache_path(self, url: str) -> Path:
-        return self.cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".bin")
+        # Secrets never reach the hash: the same request with or without a key
+        # has the same cache file, and the file name reveals nothing about the key.
+        return self.cache_dir / (hashlib.sha256(strip_secrets(url).encode()).hexdigest()[:32] + ".bin")
 
     def cached(self, url: str, ttl: float = None):
         p = self._cache_path(url)

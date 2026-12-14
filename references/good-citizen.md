@@ -32,7 +32,7 @@ If the provider offers a download (an extract, a dump, an S3 bucket, a mirror), 
 Especially: whether automated use is allowed, required attribution, whether keys may be shared, and the stop-on-error expectations (CelesTrak's policy asks automated software to stop at any non-200 and tell a person).
 
 ## 8. Keep secrets out of URLs
-Put keys in headers (`X-Api-Key`, `Authorization`), not query strings: URLs end up in logs, caches and error messages. dakit strips query strings from its stop files for this reason.
+Put keys in headers (`X-Api-Key`, `Authorization`), not query strings: URLs end up in logs, caches and error messages. dakit strips query strings from its stop files, and leaves credential parameters (by name, or any value `get_key` handed out) out of cache file names, for this reason.
 
 ## 9. Give back where the price of data is contribution
 Some communities trade access for contribution (an ADS-B receiver feeding a flight-tracking network doubles your OpenSky allowance). Credit every source where its data is shown.

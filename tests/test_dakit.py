@@ -41,16 +41,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
 
-class T(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+SRV = http.server.HTTPServer(("127.0.0.1", 0), Handler)      # one local stand-in source for every test
+threading.Thread(target=SRV.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{SRV.server_address[1]}"
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.srv.shutdown()
+
+class T(unittest.TestCase):
+    base = BASE
 
     def setUp(self):
         HITS.clear()
@@ -173,6 +170,56 @@ class Register(unittest.TestCase):
     def test_example_register_is_complete(self):
         ex = Path(__file__).resolve().parent.parent / "examples" / "register-example.md"
         self.assertEqual(dakit.check_register(ex), [])
+
+
+class SecretsStayOutOfCache(unittest.TestCase):
+    FAKE = "FAKEKEY0123456789abcdefFAKEKEY99"
+
+    def setUp(self):
+        dakit.resume("127.0.0.1")
+
+    def _all_bytes_under(self, d):
+        out = []
+        for f in Path(d).rglob("*"):
+            out.append(f.name.encode())
+            if f.is_file():
+                out.append(f.read_bytes())
+        return b"\n".join(out)
+
+    def test_key_in_url_does_not_change_or_leak_into_cache(self):
+        import hashlib
+        os.environ["ZZ_FAKE_SOURCE_API_KEY"] = self.FAKE
+        try:
+            key = dakit.get_key("zz-fake-source", dotenv="/nonexistent/.env")   # registers the value as a secret
+        finally:
+            del os.environ["ZZ_FAKE_SOURCE_API_KEY"]
+        cache = tempfile.mkdtemp()
+        c = dakit.PoliteClient("TestProj", "1.0", min_interval=0, cache_dir=cache)
+        base = BASE + "/200/dem?south=1&north=2"
+        with_key = f"{base}&API_Key={key}"            # OpenTopography's spelling: caught by name
+        with_odd = f"{base}&k={key}"                  # an unhelpful name: caught by value
+        with_token = f"{base}&token=OTHERSECRET42"    # not from get_key: caught by name
+        self.assertEqual(c._cache_path(with_key), c._cache_path(base))
+        self.assertEqual(c._cache_path(with_odd), c._cache_path(base))
+        self.assertEqual(c._cache_path(with_token), c._cache_path(base))
+        c.get(with_key, ttl=60)
+        blob = self._all_bytes_under(cache)
+        for needle in (self.FAKE, hashlib.sha256(self.FAKE.encode()).hexdigest()[:32],
+                       hashlib.sha256(with_key.encode()).hexdigest()[:32]):
+            self.assertNotIn(needle.encode(), blob)
+        self.assertNotIn(self.FAKE, dakit.strip_secrets(with_key))
+
+    def test_ordinary_params_still_matter(self):
+        c = dakit.PoliteClient("TestProj", "1.0", cache_dir=tempfile.mkdtemp())
+        self.assertNotEqual(c._cache_path("http://h/x?south=1"), c._cache_path("http://h/x?south=2"))
+        self.assertEqual(dakit.strip_secrets("http://h/x?a=1&apikey=Z&b=2"), "http://h/x?a=1&b=2")
+
+    def test_stop_file_holds_no_key(self):
+        c = dakit.PoliteClient("TestProj", "1.0", cache_dir=tempfile.mkdtemp())
+        with self.assertRaises(dakit.Refused):
+            c.get(BASE + f"/403/z?API_Key={self.FAKE}")
+        self.assertNotIn(self.FAKE.encode(), self._all_bytes_under(dakit.STATE_DIR))
+        dakit.resume("127.0.0.1")
 
 
 if __name__ == "__main__":

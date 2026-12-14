@@ -93,7 +93,7 @@ This passes only when every source has all 18 fields filled. "not stated by the 
 python3 tests/test_dakit.py
 ```
 
-There are 16 tests. They run against a small local HTTP server and never contact the internet. Among other things, they check that a refusal stops all requests until a resume, that keys stay out of stop files, and that a test run can't reach a real host. One real-Keychain check is manual, because it needs a key: `scripts/keystore.sh check NAME`.
+There are 19 tests. They run against a small local HTTP server and never contact the internet. Among other things, they check that a refusal stops all requests until a resume, that keys stay out of stop files, and that a test run can't reach a real host. One real-Keychain check is manual, because it needs a key: `scripts/keystore.sh check NAME`.
 
 ## Privacy
 
